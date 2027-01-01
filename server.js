@@ -3,6 +3,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const bookRoutes = require("./routes/bookRoutes");
+const memberRoutes = require("./routes/memberRoutes");
 
 // Load environment variables
 dotenv.config();
@@ -15,6 +16,9 @@ app.use(express.json());
 
 // Book routes
 app.use("/api/books", bookRoutes);
+
+// Member routes
+app.use("/api/members", memberRoutes);
 
 // Welcome route
 app.get("/", (req, res) => {
