@@ -2,11 +2,37 @@
 const mongoose = require("mongoose");
 const Book = require("../models/Book");
 
+const ALLOWED_FIELDS = [
+    "title",
+    "author",
+    "isbn",
+    "publishedYear",
+    "availability"
+];
+
 // CREATE a new book
 const createBook = async (req, res) => {
     try {
-        const { title, author, isbn, publishedYear, availability } =
-            req.body || {};
+        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+            return res.status(400).json({
+                success: false,
+                message: "Request body must be a JSON object"
+            });
+        }
+
+        const providedFields = Object.keys(req.body);
+        const invalidFields = providedFields.filter(
+            (field) => !ALLOWED_FIELDS.includes(field)
+        );
+
+        if (invalidFields.length > 0) {
+            return res.status(400).json({
+                success: false,
+                message: `Invalid fields: ${invalidFields.join(", ")}`
+            });
+        }
+
+        const { title, author, isbn, publishedYear, availability } = req.body;
 
         const book = await Book.create({
             title,
@@ -110,27 +136,17 @@ const updateBook = async (req, res) => {
             });
         }
 
-        const book = await Book.findById(id);
-
-        if (!book) {
-            return res.status(404).json({
+        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+            return res.status(400).json({
                 success: false,
-                message: "Book not found"
+                message: "Request body must be a JSON object"
             });
         }
 
-        const allowedFields = [
-            "title",
-            "author",
-            "isbn",
-            "publishedYear",
-            "availability"
-        ];
-
-        const providedFields = Object.keys(req.body || {});
+        const providedFields = Object.keys(req.body);
 
         const invalidFields = providedFields.filter(
-            (field) => !allowedFields.includes(field)
+            (field) => !ALLOWED_FIELDS.includes(field)
         );
 
         if (invalidFields.length > 0) {
@@ -147,7 +163,16 @@ const updateBook = async (req, res) => {
             });
         }
 
-        allowedFields.forEach((field) => {
+        const book = await Book.findById(id);
+
+        if (!book) {
+            return res.status(404).json({
+                success: false,
+                message: "Book not found"
+            });
+        }
+
+        ALLOWED_FIELDS.forEach((field) => {
             if (Object.prototype.hasOwnProperty.call(req.body, field)) {
                 book[field] = req.body[field];
             }

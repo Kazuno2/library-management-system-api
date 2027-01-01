@@ -4,6 +4,7 @@ const dotenv = require("dotenv");
 const connectDB = require("./config/db");
 const bookRoutes = require("./routes/bookRoutes");
 const memberRoutes = require("./routes/memberRoutes");
+const { notFoundHandler, errorHandler } = require("./middleware/errorHandler");
 
 // Load environment variables
 dotenv.config();
@@ -27,6 +28,10 @@ app.get("/", (req, res) => {
         message: "Welcome to the Library Management System API!"
     });
 });
+
+// Unknown routes & error handling
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 // Server configuration
 const PORT = process.env.PORT || 5000;

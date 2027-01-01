@@ -27,9 +27,15 @@ const bookSchema = new mongoose.Schema(
             type: Number,
             required: [true, "Published year is required"],
             min: [0, "Published year cannot be negative"],
-            max: [
-                new Date().getFullYear(),
-                "Published year cannot be in the future"
+            validate: [
+                {
+                    validator: Number.isInteger,
+                    message: "Published year must be a whole number"
+                },
+                {
+                    validator: (value) => value <= new Date().getFullYear(),
+                    message: "Published year cannot be in the future"
+                }
             ]
         },
 

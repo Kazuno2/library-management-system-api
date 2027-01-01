@@ -15,7 +15,11 @@ const memberSchema = new mongoose.Schema(
             required: [true, "Email address is required"],
             unique: true,
             lowercase: true,
-            trim: true
+            trim: true,
+            match: [
+                /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                "Please provide a valid email address"
+            ]
         },
 
         phone: {
